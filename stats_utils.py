@@ -41,5 +41,11 @@ def bonferroni(p_values):
 
 def mape(actual, forecast):
     """Mean absolute percentage error in %, 1 decimal. Skip weeks where actual is 0."""
-    errors = [abs(a - f) / abs(a) for a, f in zip(actual, forecast)]
+    errors = [
+        abs(a - f) / abs(a)
+        for a, f in zip(actual, forecast)
+        if a != 0
+    ]
+    if not errors:
+        return float("nan")
     return round(sum(errors) / len(errors) * 100, 1)
