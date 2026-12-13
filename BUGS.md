@@ -1,0 +1,12 @@
+# bugs
+
+
+
+| # | Function | What goes wrong | Cause in the code | Fix | How I found it |
+|---:|---|---|---|---|---|
+| 1 | `pct_change` | The percentage change is calculated against the new value, so it does not use the required old-value baseline. For example, changing 200 to 250 should be +25.0%, and changing 250 to 200 should be −20.0%. | The denominator is `new` instead of `old`. | Divide `(new - old)` by `old`, then multiply by 100 and round to one decimal. | Check `pct_change(200, 250)` and `pct_change(250, 200)`. The expected results are `25.0` and `-20.0`; the starter formula gives different values. |
+| 2 | `sample_std` | The result is the population standard deviation rather than the sample standard deviation. | The sum of squared deviations is divided by `n`, not `n - 1`. | Divide by `len(values) - 1` before taking the square root. | Compare `sample_std([2, 4, 4, 4, 5, 5, 7, 9])` with `numpy.std(values, ddof=1)`. The expected rounded sample standard deviation is `2.138`. |
+| 3 | `two_sided_p` | It returns a one-sided upper-tail probability and gives an incorrect result for negative z-scores. | The code calculates `1 - CDF(z)` without doubling the tail or using the magnitude of z. | Calculate `2 × CDF(-abs(z))`. | Check z values `1.96`, `-2.896`, and `0`, or compare with `scipy.stats.norm.sf(abs(z)) * 2`. Expected p-values are `0.0500`, `0.0038`, and `1.0000`. |
+| 4 | `bonferroni` | Adjusted p-values are too small instead of being increased for multiple comparisons. | Each p-value is divided by the number of tests. | Multiply each p-value by the number of tests. | Check `bonferroni([0.0001, 0.1343, 0.0384])`. Multiplying by three should give `0.0003`, `0.4029`, and `0.1152`; dividing gives smaller values. |
+| 5 | `bonferroni` | An adjusted p-value can exceed 1.0, which is not a valid Bonferroni p-value. | The result is not capped after adjustment. | Apply `min(1.0, adjusted_p)` before rounding to four decimals. | Check `bonferroni([0.02, 0.5])`. With two tests, the expected result is `[0.04, 1.0]`; the second value checks the cap. |
+| 6 | `mape` | Weeks where actual is 0 cause a division-by-zero error instead of being skipped. | The error list divides by every actual value without filtering zero values. | Exclude pairs with actual equal to 0 before calculating and averaging percentage errors. | Check `mape([100, 0, 200], [90, 5, 230])`. The zero-actual week should be skipped, giving `12.5` without a `ZeroDivisionError`. |
