@@ -16,8 +16,10 @@ def sample_std(values):
 
 def proportion_ci(successes, n, z=1.96):
     """95% confidence interval (low, high) for a proportion, each rounded to 4 decimals."""
+    if n <= 0:
+        raise ValueError("n must be positive")
     p = successes / n
-    se = math.sqrt(p * (1 - p)) / n
+    se = math.sqrt(p * (1 - p) / n)
     return round(p - z * se, 4), round(p + z * se, 4)
 
 
